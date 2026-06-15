@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FEM Country Expansion — Country Selection and Review Summary</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f9f8f5;
+    color: #2c2c2a;
+    padding: 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #888780; margin-bottom: 1.5rem; }
+  .section-title { font-size: 15px; font-weight: 500; margin: 1.5rem 0 0.5rem; }
+  #map-container svg { border-radius: 8px; display: block; width: 100%; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 0.75rem 0 1.5rem; font-size: 12px; color: #5f5e5a;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  #tooltip {
+    position: fixed; pointer-events: none; opacity: 0;
+    background: #fff; border: 1px solid #ddd; border-radius: 6px;
+    padding: 6px 10px; font-size: 12px; z-index: 9999;
+    max-width: 200px; line-height: 1.5; color: #2c2c2a;
+    transition: opacity 0.1s;
+  }
+  #funnel svg { display: block; width: 100%; }
+  .funnel-row {
+    border-radius: 6px; overflow: hidden;
+    margin-bottom: 8px; border: 1px solid #e8e6e0;
+    background: #fff;
+  }
+  .funnel-bar-wrap {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; cursor: pointer; user-select: none;
+  }
+  .funnel-bar-wrap:hover { background: #f5f3ee; }
+  .funnel-label { font-size: 12px; color: #5f5e5a; width: 260px; flex-shrink: 0; }
+  .funnel-bar-track { flex: 1; height: 28px; background: #f1efe8; border-radius: 4px; overflow: hidden; }
+  .funnel-bar-fill { height: 100%; border-radius: 4px; transition: opacity 0.15s; }
+  .funnel-count { font-size: 13px; font-weight: 500; color: #2c2c2a; min-width: 28px; text-align: right; }
+  .funnel-chevron { font-size: 12px; color: #b4b2a9; transition: transform 0.2s; flex-shrink: 0; }
+  .funnel-chevron.open { transform: rotate(90deg); }
+  .funnel-countries {
+    display: none; padding: 8px 14px 12px 14px;
+    border-top: 1px solid #e8e6e0; background: #faf9f7;
+  }
+  .funnel-countries.open { display: block; }
+  .funnel-countries-grid {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+  }
+  .country-pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px;
+    background: #f1efe8; color: #5f5e5a; border: 1px solid #ddd;
+  }
+  .funnel-note { font-size: 11px; color: #888780; font-style: italic; }
+  footer { margin-top: 2rem; font-size: 11px; color: #b4b2a9; }
+</style>
+</head>
+<body>
+
+<h1>FEM Country Expansion: Country Selection and Review Summary</h1>
+<p class="subtitle">Screening overview: why countries were included, deprioritised, or excluded</p>
+<div style="margin-bottom:1.5rem;">
+  <p style="font-size:12px;color:#888780;margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Additional resources</p>
+  <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;">
+    <li><a href="https://docs.google.com/document/d/14RL9KepKjqK3pgM-BNQFj7w22XjhfPtf2Zm9FFTiIcE/edit?tab=t.0#heading=h.7yot132k65p0" target="_blank" style="font-size:12px;color:#185FA5;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">↗ Country Expansion: Country Selection for Joint Scoping</a></li>
+    <li><a href="https://docs.google.com/presentation/d/1dyoUStW7980FGxIV-4nyMbNJSGZMDbM3MzsUNV9yhG0/edit" target="_blank" style="font-size:12px;color:#185FA5;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">↗ Phase 2 - Dec 2025: Country Expansion Joint Scoping Overview</a></li>
+    <li><a href="https://docs.google.com/document/d/1SYZzmbHNoioQv356GJLY2EKXcF_lQj83qknY9qFISn4/edit?tab=t.0#heading=h.3aaye0zb6c77" target="_blank" style="font-size:12px;color:#185FA5;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">↗ Quick Country Review</a></li>
+    <li><a href="https://docs.google.com/spreadsheets/d/120VkbKz7qkbXPACm9ji89aRPavFeHuH_qSSkqjv-O28/edit?gid=14787925#gid=14787925" target="_blank" style="font-size:12px;color:#185FA5;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">↗ WFM Subregional Comparison</a></li>
+  </ul>
+</div>
+<div style="margin-bottom:1.5rem;">
+  <p style="font-size:12px;font-weight:500;color:#5f5e5a;margin-bottom:6px;">Additional resources</p>
+  <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;">
+    <li><a href="https://docs.google.com/document/d/14RL9KepKjqK3pgM-BNQFj7w22XjhfPtf2Zm9FFTiIcE/edit?tab=t.0#heading=h.7yot132k65p0" style="font-size:12px;color:#185FA5;text-decoration:none;" target="_blank">Country Expansion: Country Selection for Joint Scoping</a></li>
+    <li><a href="https://docs.google.com/presentation/d/1dyoUStW7980FGxIV-4nyMbNJSGZMDbM3MzsUNV9yhG0/edit" style="font-size:12px;color:#185FA5;text-decoration:none;" target="_blank">Phase 2 - Dec 2025. Country Expansion Joint Scoping Overview</a></li>
+    <li><a href="https://docs.google.com/document/d/1SYZzmbHNoioQv356GJLY2EKXcF_lQj83qknY9qFISn4/edit?tab=t.0#heading=h.3aaye0zb6c77" style="font-size:12px;color:#185FA5;text-decoration:none;" target="_blank">Quick Country Review</a></li>
+    <li><a href="https://docs.google.com/spreadsheets/d/120VkbKz7qkbXPACm9ji89aRPavFeHuH_qSSkqjv-O28/edit?gid=14787925#gid=14787925" style="font-size:12px;color:#185FA5;text-decoration:none;" target="_blank">WFM Subregional Comparison</a></li>
+  </ul>
+</div>
+
+<p class="section-title">Country status map</p>
+<div id="map-container"></div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-swatch" style="background:#9e7362"></span>Active FEM project</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#F59E0B"></span>Deprioritised — supply/cost/partner issues</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#E24B4A"></span>Excluded — tractability concerns</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#7F77DD"></span>Excluded — not neglected (DMI / JH active)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#85B7EB"></span>Excluded — population / TFR / cost</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#D3D1C7"></span>Not screened / other</span>
+</div>
+
+<p class="section-title">Screening funnel</p>
+<div id="funnel"></div>
+
+<div id="tooltip"></div>
+
+<!-- ── DATA ────────────────────────────────────────────────────────── -->
+<script>
+// Status codes: 1=active, 2=deprioritised, 3=tractability, 4=not-neglected, 5=pop/TFR/cost, 6=FEM active
+const STATUS = {
+  // 2 — Deprioritised (supply / cost / partner)
+  'Chad': 2, 'Mali': 2, 'Dem. Rep. Congo': 2, 'Democratic Republic of the Congo': 2,
+  'Mauritania': 2, 'India': 2, 'Rwanda': 2, 'Ghana': 2, 'Pakistan': 2,
+  'Angola': 2, 'Burundi': 2, 'Gambia': 2,
+
+  // 6 — Active FEM projects
+  'Nigeria': 6, 'Niger': 6, 'Benin': 6, 'Togo': 6, 'Senegal': 6,
+
+  // 3 — Tractability concerns
+  'Afghanistan': 3, 'Iran': 3, 'Iraq': 3, 'Saudi Arabia': 3,
+  'Somalia': 3, 'Syria': 3, 'Myanmar': 3, 'South Sudan': 3,
+  'Sudan': 3, 'Yemen': 3, 'Central African Republic': 3,
+  'Republic of the Congo': 3,
+
+  // 4 — Not neglected (DMI / John Hopkins active)
+  'Burkina Faso': 4, "Côte d'Ivoire": 4, 'Ethiopia': 4, 'Guinea': 4,
+  'Kenya': 4, 'Madagascar': 4, 'Malawi': 4, 'Mozambique': 4,
+  'Tanzania': 4, 'Uganda': 4, 'Zambia': 4, 'Zimbabwe': 4,
+
+  // 5 — Population / TFR / cost
+  'Bolivia': 5, 'Equatorial Guinea': 5, 'Sierra Leone': 5, 'Namibia': 5,
+  'Algeria': 5, 'Bangladesh': 5, 'Brazil': 5, 'Cambodia': 5,
+  'Chile': 5, 'Colombia': 5, 'Dominican Republic': 5, 'Ecuador': 5,
+  'Egypt': 5, 'Guatemala': 5, 'Haiti': 5, 'Indonesia': 5,
+  'Jordan': 5, 'Malaysia': 5, 'Mexico': 5, 'Morocco': 5,
+  'Nepal': 5, 'Peru': 5, 'Philippines': 5, 'South Africa': 5,
+  'Sri Lanka': 5, 'Thailand': 5, 'Tunisia': 5, 'Turkey': 5,
+  'Vietnam': 5,
+};
+
+const COLORS = {
+  2: '#F59E0B',
+  3: '#E24B4A',
+  4: '#7F77DD',
+  5: '#85B7EB',
+  6: '#9e7362',
+};
+const DEFAULT_FILL = '#D3D1C7';
+
+const STATUS_LABELS = {
+  2: 'Deprioritised — supply / cost / partner',
+  3: 'Excluded — tractability concerns',
+  4: 'Excluded — not neglected (DMI / JH active)',
+  5: 'Excluded — population / TFR / cost',
+  6: 'Active FEM project',
+};
+
+// Funnel stages with country lists (update countries / numbers as needed)
+const FUNNEL_STAGES = [
+  {
+    label: 'All countries screened', n: 130, color: '#888780',
+    countries: null, // too many to list
+    note: 'All low/middle-income countries with available data'
+  },
+  {
+    label: 'Pass TFR + population threshold', n: 30, color: '#85B7EB',
+    countries: [
+      'Angola','Benin','Bolivia','Burkina Faso','Burundi','Cameroon','Chad',
+      'Central African Republic','Côte d\'Ivoire','DRC','Ethiopia','Gambia',
+      'Ghana','Guinea','India','Kenya','Madagascar','Malawi','Mali','Mauritania',
+      'Mozambique','Niger','Nigeria','Pakistan','Rwanda','Senegal','Somalia',
+      'Tanzania','Togo','Uganda'
+    ]
+  },
+  {
+    label: 'Not already covered (DMI / JH)', n: 18, color: '#7F77DD',
+    countries: [
+      'Angola','Bolivia','Burundi','Cameroon','Chad','Central African Republic',
+      'DRC','Gambia','Ghana','Guinea-Bissau','India','Mali','Mauritania',
+      'Niger','Nigeria','Pakistan','Rwanda','Senegal'
+    ]
+  },
+  {
+    label: 'Tractable (stable, accessible)', n: 10, color: '#F59E0B',
+    countries: [
+      'Angola','Burundi','Chad','DRC','Gambia','Ghana',
+      'India','Mali','Mauritania','Rwanda'
+    ]
+  },
+  {
+    label: 'Cost-effective + supply adequate', n: 3, color: '#1D9E75',
+    countries: ['Angola','Burundi','Gambia']
+  },
+];
+</script>
+
+<!-- ── LIBRARIES ─────────────────────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+
+<!-- ── MAP ──────────────────────────────────────────────────────── -->
+<script>
+(function buildMap() {
+  const W = 860, H = 430;
+  const svg = d3.select('#map-container').append('svg')
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .style('background', '#e8f0e8')
+    .style('border-radius', '8px');
+
+  const proj = d3.geoNaturalEarth1().scale(140).translate([W / 2, H / 2 + 10]);
+  const path = d3.geoPath(proj);
+
+  // Ocean rectangle
+  svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#dce8f0').attr('rx', 8);
+
+  const tooltip = document.getElementById('tooltip');
+
+  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(world => {
+    const features = topojson.feature(world, world.objects.countries).features;
+
+    svg.selectAll('path.country')
+      .data(features)
+      .join('path')
+      .attr('class', 'country')
+      .attr('d', path)
+      .attr('fill', d => COLORS[STATUS[d.properties.name]] || DEFAULT_FILL)
+      .attr('stroke', '#fff')
+      .attr('stroke-width', 0.4)
+      .style('cursor', 'pointer')
+      .on('mousemove', (event, d) => {
+        const name = d.properties.name;
+        const st = STATUS[name];
+        tooltip.style.opacity = 1;
+        tooltip.style.left = (event.clientX + 14) + 'px';
+        tooltip.style.top = (event.clientY - 36) + 'px';
+        tooltip.innerHTML = `<strong>${name}</strong>${st ? '<br><span style="color:#888">' + STATUS_LABELS[st] + '</span>' : ''}`;
+      })
+      .on('mouseleave', () => { tooltip.style.opacity = 0; });
+  }).catch(() => {
+    d3.select('#map-container').append('p')
+      .style('color', '#E24B4A').style('padding', '1rem')
+      .text('⚠ Could not load map topology. Check your internet connection.');
+  });
+})();
+</script>
+
+<!-- ── FUNNEL ────────────────────────────────────────────────────── -->
+<script>
+(function buildFunnel() {
+  const container = document.getElementById('funnel');
+  const maxN = FUNNEL_STAGES[0].n;
+
+  FUNNEL_STAGES.forEach((s, i) => {
+    const pct = Math.max(3, Math.round((s.n / maxN) * 100));
+    const hasCountries = s.countries && s.countries.length > 0;
+
+    const row = document.createElement('div');
+    row.className = 'funnel-row';
+
+    const barWrap = document.createElement('div');
+    barWrap.className = 'funnel-bar-wrap';
+    barWrap.innerHTML = `
+      <div class="funnel-label">${s.label}</div>
+      <div class="funnel-bar-track">
+        <div class="funnel-bar-fill" style="width:${pct}%;background:${s.color};opacity:0.88;"></div>
+      </div>
+      <div class="funnel-count">${s.n}</div>
+      <div class="funnel-chevron">${hasCountries || s.note ? '▶' : ''}</div>
+    `;
+
+    row.appendChild(barWrap);
+
+    if (hasCountries || s.note) {
+      const dropdown = document.createElement('div');
+      dropdown.className = 'funnel-countries';
+
+      if (s.note) {
+        dropdown.innerHTML = `<span class="funnel-note">${s.note}</span>`;
+      } else {
+        const sorted = [...s.countries].sort();
+        dropdown.innerHTML = `
+          <div style="font-size:11px;color:#888780;margin-bottom:4px;">Countries at this stage (${s.countries.length}):</div>
+          <div class="funnel-countries-grid">${sorted.map(c =>
+            `<span class="country-pill">${c}</span>`
+          ).join('')}</div>
+        `;
+      }
+
+      row.appendChild(dropdown);
+
+      barWrap.addEventListener('click', () => {
+        const isOpen = dropdown.classList.toggle('open');
+        barWrap.querySelector('.funnel-chevron').classList.toggle('open', isOpen);
+      });
+    }
+
+    container.appendChild(row);
+  });
+})();
+</script>
+
+<footer>FEM Country Expansion — Country Selection and Review Summary. Hover countries on map for details.</footer>
+</body>
+</html>
